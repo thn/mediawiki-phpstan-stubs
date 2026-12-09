@@ -5,185 +5,21 @@
 
 namespace {
 
-    class OutputPage
-    {
-        public function addHTML(string $html): void {}
-        public function getTitle(): \MediaWiki\Title\Title {}
-        public function getContext(): \IContextSource {}
-    }
-
-    class SkinTemplate
-    {
-        /** @var string */
-        public $skinname;
-        /** @var string */
-        public $stylename;
-        /** @var string */
-        public $template;
-
-        public function __construct(string $skinname) {}
-        public function initPage(\MediaWiki\Output\OutputPage $out): void {}
-        /** @param mixed $classname @param mixed $repository @param mixed $cache_dir @return mixed */
-        public function setupTemplate(mixed $classname, mixed $repository = false, mixed $cache_dir = false): mixed {}
-        public function getUser(): \User {}
-        public function getTitle(): \MediaWiki\Title\Title {}
-        public function getRelevantTitle(): \MediaWiki\Title\Title {}
-        /** @return array<string, mixed> */
-        public function getFooterIcons(): array {}
-        /** @param array<string, mixed> $icon */
-        public function makeFooterIcon(array $icon): string {}
-        public function getOutput(): \MediaWiki\Output\OutputPage {}
-    }
-
-    class BaseTemplate
-    {
-        /** @var array<string, mixed> */
-        public array $data;
-        public \MediaWiki\Config\Config $config;
-
-        public function getSkin(): \SkinTemplate {}
-        public function html(string $key): void {}
-        public function text(string $key): void {}
-        public function msg(string $key): void {}
-        public function getMsg(string $key): \Message {}
-        /** @param array<string, mixed> $val */
-        public function makeListItem(string $key, array $val): string {}
-        /** @param array<string, mixed> $options */
-        public function makeSearchInput(array $options = []): string {}
-        public function makeSearchButton(string $mode, array $options = []): string {}
-        /** @return array<string, mixed> */
-        public function getPersonalTools(): array {}
-        /** @return array<string, array<int, string>> */
-        public function getFooterLinks(): array {}
-        /** @return mixed */
-        public function get(string $key): mixed {}
-        public function getIndicators(): string {}
-    }
-
-    interface IContextSource
-    {
-        public function getWikiPage(): \WikiPage;
-    }
-
-    class MWContent
-    {
-        /** @return mixed */
-        public function getNativeData() {}
-    }
-
-    class WikiPage
-    {
-        public function getTitle(): \MediaWiki\Title\Title {}
-        public function getContent(): \MWContent {}
-        public function getId(): int {}
-    }
-
-    class User extends \MediaWiki\User\User {}
-
-    class WebRequest extends \MediaWiki\Request\WebRequest {}
-
-    class ApiResult
-    {
-        /** @return mixed[] */
-        public function getResultData(): array {}
-    }
-
-    class ApiMain
-    {
-        public function __construct(\WebRequest $context) {}
-        public function execute(): void {}
-        public function getResult(): \ApiResult {}
-    }
-
-    class ApiBase
-    {
-        public function getModuleName(): string {}
-        public function getRequest(): \WebRequest {}
-    }
-
-    class ApiQueryBase extends ApiBase {}
-
-    class ResourceLoader extends \MediaWiki\ResourceLoader\ResourceLoader {}
-
-    class MWException extends \Exception {}
-
-    class UserNotLoggedIn extends \Exception {}
-
-    interface PPFrame
-    {
-        /** @return array<string, mixed> */
-        public function getNamedArguments(): array;
-    }
-
-    class PPTemplateFrame_Hash implements PPFrame
-    {
-        public int $depth;
-
-        /** @return array<string, mixed> */
-        public function getNamedArguments(): array {}
-    }
-
-    class Parser
-    {
-        public function setHook(string $tag, callable $callback): void {}
-        public function getOutput(): \ParserOutput {}
-        public function recursiveTagParse(string $text, \PPFrame|false $frame = false): string {}
-        public function getTitle(): \MediaWiki\Title\Title {}
-        public function getRevisionId(): ?int {}
-        public function makeImage(\MediaWiki\Title\Title $title, string $options = ''): string {}
-    }
-
-    class ParserOutput
-    {
-        public function updateCacheExpiry(int $seconds): void {}
-        public function addHeadItem(string $section, string $tag = ''): void {}
-        /** @param string[] $modules */
-        public function addModules(array $modules): void {}
-        public function addImage(string $name, mixed $timestamp = false, mixed $sha1 = false): void {}
-        public function addLink(\MediaWiki\Title\Title $title, ?int $id = null): void {}
-        public function addExternalLink(string $url): void {}
-    }
-
-    class ExtensionRegistry
-    {
-        public static function getInstance(): self {}
-        public function isLoaded(string $name): bool {}
-    }
-
-    class Xml
-    {
-        public static function element(string $element, ?array $attribs = null, string $contents = '', bool $allowShortTag = true): string {}
-    }
-
-    class Message extends \MediaWiki\Message\Message {}
-
-    function wfMessage(string $key, mixed ...$params): \Message {}
+    function wfMessage(string $key, mixed ...$params): \MediaWiki\Message\Message {}
 
     function wfTimestampNow(): string {}
 
     class StatusValue
     {
         public static function newGood(mixed $value = null): static {}
-    }
-
-    class RepoGroup
-    {
-        public function findFile(\MediaWiki\Title\Title|string $title): \File|false {}
-    }
-
-    class File
-    {
-        public function getMimeType(): string {}
-        public function getWidth(): int {}
-        public function getHeight(): int {}
-        public function exists(): bool {}
+        public function fatal(mixed $message, mixed ...$parameters): static {}
     }
 
 }
 
 namespace MediaWiki\Title {
 
-    class Title
+    class Title implements \MediaWiki\Linker\LinkTarget
     {
         public function getBaseText(): string {}
         public function inNamespace(int $ns): bool {}
@@ -199,17 +35,7 @@ namespace MediaWiki\Title {
         public function getLocalURL(): string {}
         public function getPrefixedURL(): string {}
         public function getArticleID(): int {}
-        public function getPageLanguage(): \Language {}
-    }
-
-}
-
-namespace {
-
-    class Language
-    {
-        public function getHtmlCode(): string {}
-        public function getCode(): string {}
+        public function getPageLanguage(): \MediaWiki\Language\Language {}
     }
 
 }
@@ -220,7 +46,7 @@ namespace MediaWiki {
     {
         public static function getInstance(): self {}
         public function getConnectionProvider(): \Wikimedia\Rdbms\IConnectionProvider {}
-        public function getRepoGroup(): \RepoGroup {}
+        public function getRepoGroup(): \MediaWiki\FileRepo\RepoGroup {}
         public function getConfigFactory(): \MediaWiki\Config\ConfigFactory {}
         public function getHookContainer(): \MediaWiki\HookContainer\HookContainer {}
         public function getWatchlistManager(): \MediaWiki\Watchlist\WatchlistManager {}
@@ -279,7 +105,8 @@ namespace MediaWiki\Output {
         public function addModules(string ...$modules): void {}
         public function addHTML(string $html): void {}
         public function getTitle(): \MediaWiki\Title\Title {}
-        public function headElement(\SkinTemplate $skin): string {}
+        public function headElement(\MediaWiki\Skin\SkinTemplate $skin): string {}
+        public function getContext(): \MediaWiki\Context\IContextSource {}
         public function getBottomScripts(): string {}
         public function addHeadItem(string $name, string $value): void {}
     }
@@ -320,6 +147,8 @@ namespace MediaWiki\Html {
 
 namespace MediaWiki\Linker {
 
+    interface LinkTarget {}
+
     class Linker
     {
         public static function tooltip(string $name, ?string $options = null): string {}
@@ -330,6 +159,41 @@ namespace MediaWiki\Linker {
 }
 
 namespace MediaWiki\Parser {
+
+    interface PPFrame
+    {
+        /** @return array<string, mixed> */
+        public function getNamedArguments(): array;
+    }
+
+    class PPTemplateFrame_Hash implements PPFrame
+    {
+        public int $depth;
+
+        /** @return array<string, mixed> */
+        public function getNamedArguments(): array {}
+    }
+
+    class Parser
+    {
+        public function setHook(string $tag, callable $callback): void {}
+        public function getOutput(): ParserOutput {}
+        public function recursiveTagParse(string $text, PPFrame|false $frame = false): string {}
+        public function getTitle(): \MediaWiki\Title\Title {}
+        public function getRevisionId(): ?int {}
+        public function makeImageHtml(\MediaWiki\Linker\LinkTarget $link, string $options): string {}
+    }
+
+    class ParserOutput
+    {
+        public function updateCacheExpiry(int $seconds): void {}
+        public function addHeadItem(string $section, string $tag = ''): void {}
+        /** @param string[] $modules */
+        public function addModules(array $modules): void {}
+        public function addImage(string $name, mixed $timestamp = false, mixed $sha1 = false): void {}
+        public function addLink(\MediaWiki\Title\Title $title, ?int $id = null): void {}
+        public function addExternalLink(string $url): void {}
+    }
 
     class Sanitizer
     {
@@ -345,6 +209,8 @@ namespace MediaWiki\Xml {
     {
         /** @param array<string, string>|null $attribs */
         public static function expandAttributes(?array $attribs): string {}
+        /** @param array<string, mixed>|null $attribs */
+        public static function element(string $element, ?array $attribs = null, string $contents = '', bool $allowShortTag = true): string {}
     }
 
 }
@@ -360,12 +226,6 @@ namespace MediaWiki\HookContainer {
 }
 
 namespace MediaWiki\Hook {
-
-    interface ParserFirstCallInitHook
-    {
-        /** @param \Parser $parser */
-        public function onParserFirstCallInit($parser);
-    }
 
     interface BeforeInitializeHook
     {
@@ -390,6 +250,20 @@ namespace MediaWiki\Hook {
         public function onApiBeforeMain(&$main);
     }
 
+}
+
+namespace MediaWiki\Parser\Hook {
+
+    interface ParserFirstCallInitHook
+    {
+        /** @param \MediaWiki\Parser\Parser $parser */
+        public function onParserFirstCallInit($parser);
+    }
+
+}
+
+namespace MediaWiki\Specials\Hook {
+
     interface UserLogoutCompleteHook
     {
         /**
@@ -407,7 +281,7 @@ namespace MediaWiki\Watchlist {
 
     class WatchlistManager
     {
-        public function isWatched(\User $user, \MediaWiki\Title\Title $title): bool {}
+        public function isWatched(\MediaWiki\User\User $user, \MediaWiki\Title\Title $title): bool {}
     }
 
 }
@@ -470,16 +344,27 @@ namespace MediaWiki\ResourceLoader {
 
 namespace MediaWiki\Context {
 
+    interface IContextSource
+    {
+        public function getWikiPage(): \MediaWiki\Page\WikiPage;
+        public function getTitle(): ?\MediaWiki\Title\Title;
+        public function getRequest(): \MediaWiki\Request\WebRequest;
+    }
+
     class RequestContext
     {
         public static function getMain(): self {}
-        public function getUser(): \User {}
+        public function getUser(): \MediaWiki\User\User {}
         public function getRequest(): \MediaWiki\Request\WebRequest {}
     }
 
 }
 
 namespace MediaWiki\Exception {
+
+    class MWException extends \Exception {}
+
+    class UserNotLoggedIn extends \Exception {}
 
     class PermissionsError extends \Exception
     {
@@ -569,7 +454,7 @@ namespace MediaWiki\Request {
         public function clearCookie(string $name, array $options = []): void {}
     }
 
-    class FauxRequest extends \WebRequest
+    class FauxRequest extends WebRequest
     {
         /** @param mixed[] $data */
         public function __construct(array $data = [], bool $wasPosted = false) {}
@@ -588,9 +473,11 @@ namespace MediaWiki\EditPage {
 
 namespace MediaWiki\Content {
 
-    interface Content
+    interface Content {}
+
+    class TextContent implements Content
     {
-        public function getNativeData();
+        public function getText(): string {}
     }
 
 }
@@ -755,8 +642,17 @@ namespace MediaWiki\Api {
 
     class ApiMain extends ApiBase
     {
+        public function __construct(\MediaWiki\Context\IContextSource|\MediaWiki\Request\WebRequest|null $context = null) {}
         public function getRequest(): \MediaWiki\Request\WebRequest {}
         public function getUser(): \MediaWiki\User\User {}
+        public function execute(): void {}
+        public function getResult(): ApiResult {}
+    }
+
+    class ApiResult
+    {
+        /** @return mixed[] */
+        public function getResultData(): array {}
     }
 
     class ApiLogin extends ApiBase {}
@@ -833,6 +729,12 @@ namespace MediaWiki\Message {
 
 namespace MediaWiki\Language {
 
+    class Language
+    {
+        public function getHtmlCode(): string {}
+        public function getCode(): string {}
+    }
+
     class RawMessage extends \MediaWiki\Message\Message
     {
         /**
@@ -848,7 +750,7 @@ namespace MediaWiki\HTMLForm {
     class HTMLForm
     {
         public function getOutput(): \MediaWiki\Output\OutputPage {}
-        public function getLanguage(): \Language {}
+        public function getLanguage(): \MediaWiki\Language\Language {}
     }
 
     abstract class HTMLFormField
@@ -1017,6 +919,119 @@ namespace OOUI {
          * @param array<string, mixed> $config
          */
         public function __construct(array $config = []) {}
+    }
+
+}
+
+namespace MediaWiki\Skin {
+
+    class SkinTemplate
+    {
+        /** @var string */
+        public $skinname;
+        /** @var string */
+        public $stylename;
+        /** @var string */
+        public $template;
+
+        /** @param array<string, mixed>|string|null $options */
+        public function __construct(array|string|null $options = null) {}
+        public function initPage(\MediaWiki\Output\OutputPage $out): void {}
+        /** @param mixed $classname @param mixed $repository @param mixed $cache_dir @return mixed */
+        public function setupTemplate(mixed $classname, mixed $repository = false, mixed $cache_dir = false): mixed {}
+        public function getUser(): \MediaWiki\User\User {}
+        public function getTitle(): \MediaWiki\Title\Title {}
+        public function getRelevantTitle(): \MediaWiki\Title\Title {}
+        /** @return array<string, mixed> */
+        public function getFooterIcons(): array {}
+        /** @param array<string, mixed> $icon */
+        public function makeFooterIcon(array $icon): string {}
+        public function getOutput(): \MediaWiki\Output\OutputPage {}
+        /**
+         * @param array<string, array<string, mixed>> $urls
+         * @return array<string, array<string, mixed>>
+         */
+        public function getPersonalToolsForMakeListItem(array $urls, bool $applyClassesToListItems = false): array {}
+    }
+
+    class BaseTemplate
+    {
+        /** @var array<string, mixed> */
+        public array $data;
+        public \MediaWiki\Config\Config $config;
+
+        public function getSkin(): SkinTemplate {}
+        public function html(string $key): void {}
+        public function text(string $key): void {}
+        public function getMsg(string $name, mixed ...$params): \MediaWiki\Message\Message {}
+        /** @param array<string, mixed> $val */
+        public function makeListItem(string $key, array $val): string {}
+        /** @param array<string, mixed> $options */
+        public function makeSearchInput(array $options = []): string {}
+        /** @param array<string, mixed> $options */
+        public function makeSearchButton(string $mode, array $options = []): string {}
+        /** @return array<string, array<int, string>> */
+        public function getFooterLinks(): array {}
+        public function get(string $key): mixed {}
+        public function getIndicators(): string {}
+    }
+
+}
+
+namespace MediaWiki\Page {
+
+    class WikiPage
+    {
+        public function getTitle(): \MediaWiki\Title\Title {}
+        public function getContent(): ?\MediaWiki\Content\Content {}
+        public function getId(): int {}
+    }
+
+}
+
+namespace MediaWiki\Registration {
+
+    class ExtensionRegistry
+    {
+        public static function getInstance(): self {}
+        public function isLoaded(string $name): bool {}
+    }
+
+}
+
+namespace MediaWiki\Status {
+
+    class Status extends \StatusValue {}
+
+}
+
+namespace MediaWiki\FileRepo {
+
+    class RepoGroup
+    {
+        public function findFile(\MediaWiki\Title\Title|string $title): \MediaWiki\FileRepo\File\File|false {}
+    }
+
+}
+
+namespace MediaWiki\FileRepo\File {
+
+    class File
+    {
+        public function getMimeType(): string {}
+        public function getWidth(): int {}
+        public function getHeight(): int {}
+        public function exists(): bool {}
+    }
+
+}
+
+namespace Wikimedia\AtEase {
+
+    class AtEase
+    {
+        public static function suppressWarnings(bool $end = false): void {}
+        public static function restoreWarnings(bool $end = false): void {}
     }
 
 }
