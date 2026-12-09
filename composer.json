@@ -8,8 +8,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "1.47.x-dev",
-            "dev-feature/wiki-147": "1.47.x-dev"
+            "dev-main": "1.47.x-dev"
         },
         "phpstan": {
             "includes": ["extension.neon"]
