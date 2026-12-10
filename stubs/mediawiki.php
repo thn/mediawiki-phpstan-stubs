@@ -718,6 +718,7 @@ namespace MediaWiki\Message {
 
     class Message implements \Wikimedia\Message\MessageSpecifier
     {
+        public function getKey(): string {}
         public function inContentLanguage(): self {}
         public function text(): string {}
         public function exists(): bool {}
